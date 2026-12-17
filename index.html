@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Pelaporan Penagihan Hari Sabtu - PT. BPR BKK Jateng</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 20px 12px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+    .banner-header {
+      width: 100%;
+      display: block;
+      border-bottom: 3px solid #1d4ed8;
+    }
+    .form-body {
+      padding: 22px 24px 26px 24px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 20px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; color: #334155; }
+    .req { color: #ef4444; }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+      font-family: inherit;
+      background-color: #ffffff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+    }
+    .file-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 12px;
+      border-radius: 6px;
+    }
+    .hint { font-size: 11px; color: #64748b; margin-top: 4px; }
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background-color: #1d4ed8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-submit:hover { background-color: #1e40af; }
+    .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
+    .status-box {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .status-loading { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .status-sukses { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- BANNER HEADER GAMBAR -->
+  <img src="banner.jpg" alt="Form Pelaporan Penagihan Hari Sabtu - PT. BPR BKK Jateng" class="banner-header">
+
+  <div class="form-body">
+    <div class="subtitle">Isi seluruh data kunjungan dengan lengkap. Foto otomatis dikompres agar hemat kuota.</div>
+
+    <form id="formKunjungan">
+      <div class="form-group">
+        <label>Nama Cabang <span class="req">*</span></label>
+        <select id="namaCabang" required>
+          <option value="">-- Pilih Cabang --</option>
+          <option value="KCU">KCU</option>
+          <option value="Rembang">Rembang</option>
+          <option value="Pati">Pati</option>
+          <option value="Demak">Demak</option>
+          <option value="Kendal">Kendal</option>
+          <option value="Salatiga">Salatiga</option>
+          <option value="Semarang">Semarang</option>
+          <option value="Wonogiri">Wonogiri</option>
+          <option value="Surakarta">Surakarta</option>
+          <option value="Karanganyar">Karanganyar</option>
+          <option value="Sukoharjo">Sukoharjo</option>
+          <option value="Sragen">Sragen</option>
+          <option value="Boyolali">Boyolali</option>
+          <option value="Magelang">Magelang</option>
+          <option value="Wonosobo">Wonosobo</option>
+          <option value="Purworejo">Purworejo</option>
+          <option value="Kebumen">Kebumen</option>
+          <option value="Banjarnegara">Banjarnegara</option>
+          <option value="Purbalingga">Purbalingga</option>
+          <option value="Banyumas">Banyumas</option>
+          <option value="Cilacap">Cilacap</option>
+          <option value="Tegal">Tegal</option>
+          <option value="Brebes">Brebes</option>
+          <option value="Kota Tegal">Kota Tegal</option>
+          <option value="Pemalang">Pemalang</option>
+          <option value="Kota Pekalongan">Kota Pekalongan</option>
+          <option value="Pekalongan">Pekalongan</option>
+          <option value="Batang">Batang</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nama AO <span class="req">*</span></label>
+        <input type="text" id="namaAO" required placeholder="Nama lengkap petugas AO">
+      </div>
+
+      <div class="form-group">
+        <label>No Rekening <span class="req">*</span></label>
+        <input type="text" id="noRekening" required placeholder="Nomor rekening kredit debitur">
+      </div>
+
+      <div class="form-group">
+        <label>Nama Debitur <span class="req">*</span></label>
+        <input type="text" id="namaDebitur" required placeholder="Nama sesuai KTP / akad">
+      </div>
+
+      <div class="form-group">
+        <label>Baki Debet / Saldo PH (Rp) <span class="req">*</span></label>
+        <input type="number" id="bakiDebet" required min="0" placeholder="Contoh: 15000000">
+      </div>
+
+      <div class="form-group">
+        <label>Kolektibilitas <span class="req">*</span></label>
+        <select id="kolektibilitas" required>
+          <option value="">-- Pilih Kolektibilitas --</option>
+          <option value="L">L (Lancar)</option>
+          <option value="DP">DP (Dalam Perhatian Khusus)</option>
+          <option value="KL">KL (Kurang Lancar)</option>
+          <option value="D">D (Diragukan)</option>
+          <option value="M">M (Macet)</option>
+          <option value="PH">PH (Hapus Buku)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Penanganan <span class="req">*</span></label>
+        <select id="penanganan" required>
+          <option value="">-- Pilih Jenis Penanganan --</option>
+          <option value="Penagihan">Penagihan</option>
+          <option value="Pasang MMT">Pasang MMT</option>
+          <option value="Pemberian SP">Pemberian SP</option>
+          <option value="Pemberian Surat Pralelang">Pemberian Surat Pralelang</option>
+          <option value="Mencari Pembeli Aset">Mencari Pembeli Aset</option>
+          <option value="Penarikan Jaminan">Penarikan Jaminan</option>
+          <option value="Phase Out">Phase Out</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Nominal Bayar Hari Ini (Rp) <span class="req">*</span></label>
+        <input type="number" id="nominalBayar" required min="0" value="0" placeholder="Isi 0 jika belum ada pembayaran">
+      </div>
+
+      <div class="form-group">
+        <label>Tanggal Janji Bayar <span class="req">*</span></label>
+        <input type="date" id="tanggalJanjiBayar" required>
+      </div>
+
+      <div class="form-group">
+        <label>Nominal Janji Bayar (Rp) <span class="req">*</span></label>
+        <input type="number" id="nominalJanjiBayar" required min="0" value="0" placeholder="Isi nominal janji bayar">
+      </div>
+
+      <div class="form-group">
+        <label>Keterangan Kunjungan <span class="req">*</span></label>
+        <textarea id="keterangan" rows="3" required placeholder="Jelaskan hasil pertemuan / kondisi debitur di lapangan..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Foto Kunjungan <span class="req">*</span></label>
+        <div class="file-box">
+          <input type="file" id="fotoKunjungan" accept="image/*" multiple required>
+          <div class="hint">Maksimal 3 foto, ukuran maks 10 MB per file (otomatis dikompres).</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Upload Bukti Bayar (Opsional / Jika Ada)</label>
+        <div class="file-box">
+          <input type="file" id="buktiBayar" accept="image/*" multiple>
+          <div class="hint">Maksimal 3 foto, ukuran maks 10 MB per file.</div>
+        </div>
+      </div>
+
+      <button type="submit" id="btnSubmit" class="btn-submit">Kirim Laporan Kunjungan</button>
+    </form>
+
+    <div id="statusBox" class="status-box"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
