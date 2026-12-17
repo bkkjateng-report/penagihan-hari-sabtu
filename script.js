@@ -1,3 +1,10 @@
+/*
+ * =========================================================================
+ * Engine Pelaporan Kunjungan Penagihan, Kompresi Foto & Stempel GPS
+ * Author : Ersa Heddy S / Kantor Pusat
+ * Year   : 2026 - Hak Cipta Dilindungi
+ * =========================================================================
+ */
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVvKj1EjXTqWLuNMrLjV5UBucad6jbtJ6-hXIuwuxl5f8DIFlohmz5QvbzRz3pYscs/exec";
 
 const MAX_FILES = 3;
