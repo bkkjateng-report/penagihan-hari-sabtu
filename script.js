@@ -3,17 +3,16 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVvKj1EjXTqWLuNMrL
 const MAX_FILES = 3;
 const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-// Validasi ukuran per file kamera
 function validasiSatuFile(inputElement, labelNama) {
-  if (inputElement.files.length > 0 && inputElement.files[0].size > MAX_SIZE_BYTES) {
-    alert(labelNama + ': Ukuran foto melebihi batas 10 MB!');
+  const files = inputElement.files;
+  if (files.length > 0 && files[0].size > MAX_SIZE_BYTES) {
+    alert(labelNama + ': File "' + files[0].name + '" melebihi batas 10 MB!');
     inputElement.value = "";
     return false;
   }
   return true;
 }
 
-// Validasi jumlah dan ukuran file bukti bayar (bisa galeri/screenshot)
 function validasiInputFile(inputElement, labelNama) {
   const files = inputElement.files;
   if (files.length > MAX_FILES) {
@@ -44,8 +43,41 @@ document.getElementById("buktiBayar").addEventListener("change", function() {
   validasiInputFile(this, "Bukti Bayar");
 });
 
-// Fungsi kompres gambar otomatis via HTML5 Canvas
-function kompresGambarKeBase64(file) {
+// Fungsi mengambil koordinat GPS dari HP/Laptop
+function ambilKoordinatGPS() {
+  return new Promise(function(resolve) {
+    if (!navigator.geolocation) {
+      resolve("GPS tidak didukung perangkat");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lon = pos.coords.longitude.toFixed(6);
+        resolve("Lat: " + lat + ", Lon: " + lon);
+      },
+      function(err) {
+        resolve("GPS tidak aktif / izin ditolak");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  });
+}
+
+// Fungsi mendapatkan waktu real-time format Indonesia
+function ambilWaktuSekarang() {
+  const now = new Date();
+  const tgl = String(now.getDate()).padStart(2, '0');
+  const bln = String(now.getMonth() + 1).padStart(2, '0');
+  const thn = now.getFullYear();
+  const jam = String(now.getHours()).padStart(2, '0');
+  const mnt = String(now.getMinutes()).padStart(2, '0');
+  const dtk = String(now.getSeconds()).padStart(2, '0');
+  return tgl + "/" + bln + "/" + thn + " " + jam + ":" + mnt + ":" + dtk + " WIB";
+}
+
+// Fungsi kompres gambar + cetak stempel waktu & GPS (jika pakaiStempel = true)
+function kompresGambarKeBase64(file, pakaiStempel, infoStempel) {
   return new Promise(function(resolve, reject) {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -66,7 +98,34 @@ function kompresGambarKeBase64(file) {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext("2d");
+        
+        // Gambar foto asli ke kanvas
         ctx.drawImage(img, 0, 0, width, height);
+
+        // Cetak stempel waktu & lokasi di bagian bawah foto kunjungan
+        if (pakaiStempel && infoStempel) {
+          const tinggiPita = Math.max(75, Math.round(height * 0.11));
+          const posisiY = height - tinggiPita;
+
+          // Kotak latar hitam semi-transparan di bawah foto
+          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+          ctx.fillRect(0, posisiY, width, tinggiPita);
+
+          // Ukuran huruf proporsional terhadap lebar gambar
+          const fontSize = Math.max(14, Math.round(width * 0.022));
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold " + fontSize + "px sans-serif";
+          ctx.textBaseline = "middle";
+
+          const paddingKiri = Math.round(width * 0.025);
+          const baris1Y = posisiY + (tinggiPita * 0.25);
+          const baris2Y = posisiY + (tinggiPita * 0.53);
+          const baris3Y = posisiY + (tinggiPita * 0.80);
+
+          ctx.fillText("🕒 " + infoStempel.waktu, paddingKiri, baris1Y);
+          ctx.fillText("📍 " + infoStempel.gps, paddingKiri, baris2Y);
+          ctx.fillText("👤 " + infoStempel.petugas, paddingKiri, baris3Y);
+        }
 
         const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
         const base64Murni = dataUrl.split(",")[1];
@@ -83,10 +142,10 @@ function kompresGambarKeBase64(file) {
   });
 }
 
-async function prosesDaftarFile(fileArray) {
+async function prosesDaftarFile(fileArray, pakaiStempel, infoStempel) {
   const hasil = [];
   for (let i = 0; i < fileArray.length; i++) {
-    const fileTerkompres = await kompresGambarKeBase64(fileArray[i]);
+    const fileTerkompres = await kompresGambarKeBase64(fileArray[i], pakaiStempel, infoStempel);
     hasil.push(fileTerkompres);
   }
   return hasil;
@@ -117,11 +176,10 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
   if (!validasiSatuFile(fk3, "Foto Kunjungan 3")) return;
   if (!validasiInputFile(inputBuktiBayar, "Bukti Bayar")) return;
 
-  // Gabungkan file dari ketiga input kamera yang terisi
-  const daftarFileKunjungan = [];
-  if (fk1.files.length > 0) daftarFileKunjungan.push(fk1.files[0]);
-  if (fk2.files.length > 0) daftarFileKunjungan.push(fk2.files[0]);
-  if (fk3.files.length > 0) daftarFileKunjungan.push(fk3.files[0]);
+  const fileKunjunganGabungan = [];
+  if (fk1.files.length > 0) fileKunjunganGabungan.push(fk1.files[0]);
+  if (fk2.files.length > 0) fileKunjunganGabungan.push(fk2.files[0]);
+  if (fk3.files.length > 0) fileKunjunganGabungan.push(fk3.files[0]);
 
   const btnSubmit = document.getElementById("btnSubmit");
   const statusBox = document.getElementById("statusBox");
@@ -130,14 +188,26 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
   const aoTersimpan = document.getElementById("namaAO").value;
 
   btnSubmit.disabled = true;
-  btnSubmit.innerText = "Mengompres & Mengirim Data...";
+  btnSubmit.innerText = "Mengambil Lokasi GPS & Mengirim...";
   statusBox.className = "status-box status-loading";
-  statusBox.innerText = "⏳ Sedang mengompres foto dan mengirim laporan ke server...";
+  statusBox.innerText = "⏳ Mengambil titik koordinat GPS, memberi stempel foto, dan mengirim laporan...";
   statusBox.style.display = "block";
 
   try {
-    const arrayFotoKunjungan = await prosesDaftarFile(daftarFileKunjungan);
-    const arrayBuktiBayar = await prosesDaftarFile(inputBuktiBayar.files);
+    // 1. Ambil GPS dan Waktu saat ini
+    const koordinatGPS = await ambilKoordinatGPS();
+    const waktuSekarang = ambilWaktuSekarang();
+    const infoStempel = {
+      waktu: waktuSekarang,
+      gps: koordinatGPS,
+      petugas: aoTersimpan.trim() + " (" + cabangTersimpan.trim() + ")"
+    };
+
+    // 2. Proses Foto Kunjungan (DENGAN stempel waktu & GPS)
+    const arrayFotoKunjungan = await prosesDaftarFile(fileKunjunganGabungan, true, infoStempel);
+    
+    // 3. Proses Bukti Bayar (TANPA stempel agar tidak menutupi nominal struk/transfer)
+    const arrayBuktiBayar = await prosesDaftarFile(Array.from(inputBuktiBayar.files), false, null);
 
     const payload = {
       namaCabang: cabangTersimpan.trim(),
@@ -164,7 +234,7 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
 
     if (result.status === "sukses") {
       statusBox.className = "status-box status-sukses";
-      statusBox.innerText = "✅ Berhasil! Data kunjungan telah masuk ke rekap. Silakan input kunjungan berikutnya.";
+      statusBox.innerText = "✅ Berhasil! Foto berstempel GPS & data kunjungan telah direkap.";
 
       document.getElementById("formKunjungan").reset();
       document.getElementById("namaCabang").value = cabangTersimpan;
