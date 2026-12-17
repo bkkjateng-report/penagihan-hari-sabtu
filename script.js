@@ -3,7 +3,17 @@ const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwVvKj1EjXTqWLuNMrL
 const MAX_FILES = 3;
 const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
-// Validasi jumlah dan ukuran file saat dipilih user
+// Validasi ukuran per file kamera
+function validasiSatuFile(inputElement, labelNama) {
+  if (inputElement.files.length > 0 && inputElement.files[0].size > MAX_SIZE_BYTES) {
+    alert(labelNama + ': Ukuran foto melebihi batas 10 MB!');
+    inputElement.value = "";
+    return false;
+  }
+  return true;
+}
+
+// Validasi jumlah dan ukuran file bukti bayar (bisa galeri/screenshot)
 function validasiInputFile(inputElement, labelNama) {
   const files = inputElement.files;
   if (files.length > MAX_FILES) {
@@ -21,15 +31,20 @@ function validasiInputFile(inputElement, labelNama) {
   return true;
 }
 
-document.getElementById("fotoKunjungan").addEventListener("change", function() {
-  validasiInputFile(this, "Foto Kunjungan");
+document.getElementById("fotoKunjungan1").addEventListener("change", function() {
+  validasiSatuFile(this, "Foto Kunjungan 1");
 });
-
+document.getElementById("fotoKunjungan2").addEventListener("change", function() {
+  validasiSatuFile(this, "Foto Kunjungan 2");
+});
+document.getElementById("fotoKunjungan3").addEventListener("change", function() {
+  validasiSatuFile(this, "Foto Kunjungan 3");
+});
 document.getElementById("buktiBayar").addEventListener("change", function() {
   validasiInputFile(this, "Bukti Bayar");
 });
 
-// Fungsi kompres gambar otomatis via HTML5 Canvas (menghemat hingga 85% ruang Drive)
+// Fungsi kompres gambar otomatis via HTML5 Canvas
 function kompresGambarKeBase64(file) {
   return new Promise(function(resolve, reject) {
     const reader = new FileReader();
@@ -39,7 +54,7 @@ function kompresGambarKeBase64(file) {
       img.src = event.target.result;
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 1024; // Lebar maksimal 1024px (tetap tajam untuk dibaca)
+        const MAX_WIDTH = 1024;
         let width = img.width;
         let height = img.height;
 
@@ -53,7 +68,6 @@ function kompresGambarKeBase64(file) {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
 
-        // Kompres ke format JPEG kualitas 70%
         const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
         const base64Murni = dataUrl.split(",")[1];
 
@@ -69,17 +83,15 @@ function kompresGambarKeBase64(file) {
   });
 }
 
-// Proses semua file dalam satu input
-async function prosesDaftarFile(fileList) {
+async function prosesDaftarFile(fileArray) {
   const hasil = [];
-  for (let i = 0; i < fileList.length; i++) {
-    const fileTerkompres = await kompresGambarKeBase64(fileList[i]);
+  for (let i = 0; i < fileArray.length; i++) {
+    const fileTerkompres = await kompresGambarKeBase64(fileArray[i]);
     hasil.push(fileTerkompres);
   }
   return hasil;
 }
 
-// Ubah format tanggal YYYY-MM-DD menjadi dd/mm/yyyy
 function formatTanggalIndo(tanggalInput) {
   if (!tanggalInput) return "-";
   const bagian = tanggalInput.split("-");
@@ -87,7 +99,6 @@ function formatTanggalIndo(tanggalInput) {
   return bagian[2] + "/" + bagian[1] + "/" + bagian[0];
 }
 
-// Event saat form dikirim (Repeatedly Data Entry)
 document.getElementById("formKunjungan").addEventListener("submit", async function(e) {
   e.preventDefault();
 
@@ -96,16 +107,25 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
     return;
   }
 
-  const inputFotoKunjungan = document.getElementById("fotoKunjungan");
+  const fk1 = document.getElementById("fotoKunjungan1");
+  const fk2 = document.getElementById("fotoKunjungan2");
+  const fk3 = document.getElementById("fotoKunjungan3");
   const inputBuktiBayar = document.getElementById("buktiBayar");
 
-  if (!validasiInputFile(inputFotoKunjungan, "Foto Kunjungan")) return;
+  if (!validasiSatuFile(fk1, "Foto Kunjungan 1")) return;
+  if (!validasiSatuFile(fk2, "Foto Kunjungan 2")) return;
+  if (!validasiSatuFile(fk3, "Foto Kunjungan 3")) return;
   if (!validasiInputFile(inputBuktiBayar, "Bukti Bayar")) return;
+
+  // Gabungkan file dari ketiga input kamera yang terisi
+  const daftarFileKunjungan = [];
+  if (fk1.files.length > 0) daftarFileKunjungan.push(fk1.files[0]);
+  if (fk2.files.length > 0) daftarFileKunjungan.push(fk2.files[0]);
+  if (fk3.files.length > 0) daftarFileKunjungan.push(fk3.files[0]);
 
   const btnSubmit = document.getElementById("btnSubmit");
   const statusBox = document.getElementById("statusBox");
 
-  // Simpan sementara Nama Cabang dan Nama AO agar AO tidak perlu mengetik ulang saat input berikutnya
   const cabangTersimpan = document.getElementById("namaCabang").value;
   const aoTersimpan = document.getElementById("namaAO").value;
 
@@ -116,7 +136,7 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
   statusBox.style.display = "block";
 
   try {
-    const arrayFotoKunjungan = await prosesDaftarFile(inputFotoKunjungan.files);
+    const arrayFotoKunjungan = await prosesDaftarFile(daftarFileKunjungan);
     const arrayBuktiBayar = await prosesDaftarFile(inputBuktiBayar.files);
 
     const payload = {
@@ -146,7 +166,6 @@ document.getElementById("formKunjungan").addEventListener("submit", async functi
       statusBox.className = "status-box status-sukses";
       statusBox.innerText = "✅ Berhasil! Data kunjungan telah masuk ke rekap. Silakan input kunjungan berikutnya.";
 
-      // Reset form untuk Repeatedly Data Entry, tapi pertahankan Nama Cabang & Nama AO
       document.getElementById("formKunjungan").reset();
       document.getElementById("namaCabang").value = cabangTersimpan;
       document.getElementById("namaAO").value = aoTersimpan;
